@@ -1,6 +1,6 @@
 # Claude Desktop 简体中文语言包（人味版）
 
-为 Claude Desktop (Windows) 的界面语言增加简体中文。
+为 Claude Desktop 的界面语言增加简体中文。**支持 Windows / macOS / Linux**。
 
 
 使用 GLM5.1 翻译 + 人工粗校，拒绝机翻味。
@@ -10,9 +10,9 @@
 ## 前提
 
 - 已安装 [Claude Desktop](https://claude.ai/download)
-- Windows 10 / 11，或 macOS
+- Windows 10 / 11，或 macOS，或 Linux（Ubuntu / Debian 系，aaddrick `.deb`）
 - 自己的 API 端点
-- macOS 需要额外安装python
+- macOS / Linux 需要系统 Python 3
 
 ## 快速安装
 
@@ -40,6 +40,28 @@
 chmod +x ./安装中文语言包.command ./卸载中文语言包.command
 ```
 
+### Linux（实验性支持）
+
+仅在 Ubuntu + GNOME + aaddrick 提供的 [`claude-desktop` `.deb`](https://github.com/aaddrick/claude-desktop-debian) 上验证过。
+
+1. 以 git clone 或 zip 的形式下载本仓库
+2. 完全关闭 Claude Desktop
+3. 在终端里执行：
+
+```bash
+chmod +x ./安装中文语言包.sh ./卸载中文语言包.sh
+./安装中文语言包.sh
+```
+
+4. 输入 sudo 密码，等待补丁完成
+5. 重新启动 Claude Desktop，在左下角设置 → Language 中选择 `中文（中国）`
+
+如果命令找不到 / 报权限错，可以直接调用 Python 入口：
+
+```bash
+sudo -E python3 ./LanguagePack.linux.py
+```
+
 ## 快速卸载
 
 ### Windows
@@ -57,6 +79,15 @@ chmod +x ./安装中文语言包.command ./卸载中文语言包.command
 4. 脚本会优先恢复最近一次完整备份，并把 `locale` 改回 `en-US`
 
 macOS 不做原地逆向修补。如果没有找到备份，脚本会直接报错，并提示你先恢复或重装官方 Claude.app。
+
+### Linux
+
+```bash
+./卸载中文语言包.sh
+# 或：sudo -E python3 ./LanguagePack.linux.py --uninstall
+```
+
+脚本会从 `~/.local/share/claude-zh-cn-backup/` 里找到最近一次安装前的备份，原子恢复 `resources/`，再把 `config.json` 里的 `locale` 字段删掉。如果备份目录被清空，可以 `sudo apt install --reinstall claude-desktop` 重置。
 
 ## Cowork 使用教程
 
@@ -147,6 +178,24 @@ sudo /usr/bin/python3 ./LanguagePack.mac.py --extract --app /Applications/Claude
 - `--dry-run`
 - `--launch`
 
+### Linux（Python 3）
+
+```bash
+# 安装（自动检测 /usr/lib/claude-desktop/...）
+sudo -E python3 ./LanguagePack.linux.py
+
+# 指定 app 目录（AppImage 解包等场景）
+sudo -E python3 ./LanguagePack.linux.py --app-dir /opt/Claude
+
+# 卸载，恢复最近一次备份
+sudo -E python3 ./LanguagePack.linux.py --uninstall
+```
+
+`LanguagePack.linux.py` 支持这些参数：
+
+- `--uninstall`
+- `--app-dir <path>`
+
 ## 工作原理
 
 ### Windows
@@ -178,15 +227,41 @@ sudo /usr/bin/python3 ./LanguagePack.mac.py --extract --app /Applications/Claude
 
 卸载时不做逆向修补，而是直接恢复最近一次完整备份，并把 `locale` 改回 `en-US`。
 
+### Linux
+
+aaddrick 的 `.deb` 包把 Electron 嵌套在 `node_modules/electron/dist/` 下，i18n JSON 和前端 SPA 直接落在磁盘上而不是 `app.asar` 内部，所以**不需要解包/重打包 asar**——这一点很关键，动 asar 会触发 frame-fix wrapper 的 upgrade watcher，进入"弹通知 → 重启"循环。
+
+安装脚本会做这些事：
+
+1. 自动检测 app dir：先看 `/usr/lib/claude-desktop/node_modules/electron/dist`，再看 AppImage 解包路径；`/nix/store` 直接拒绝
+2. 把整个 `resources/` 子树备份到 `$XDG_DATA_HOME/claude-zh-cn-backup/claude-zh-cn-backup-时间戳/`
+3. 用当前安装的 `en-US.json` 当 key 集合，合并仓库里的中文翻译，生成：
+   - `resources/zh-CN.json`（desktop shell）
+   - `resources/ion-dist/i18n/zh-CN.json`（前端 SPA）
+   - `resources/ion-dist/i18n/statsig/zh-CN.json`（Statsig）
+4. 在 `resources/ion-dist/assets/v1/index-*.js` 的语言白名单数组里追加 `"zh-CN"`
+5. 用 `auto_replacements.py`（10k+ 条 `defaultMessage:` 替换对，由 `regen_auto_replacements.py` 离线生成）+ `HARDCODED_FRONTEND_REPLACEMENTS`（手工挑选的非 i18n 硬编码）逐个 bundle 做字符串替换；ASCII 引号失衡的替换会被跳过并打 warning，避免破坏 JS 语法
+6. 把 `$XDG_CONFIG_HOME/Claude/config.json` 的 `locale` 设为 `zh-CN`，并把所有写入的文件 chown 回原用户
+
+卸载时还原最近一次备份，删 `locale` / `claudeZhCnFont` 字段。
+
 ## 目录结构
 
 ```text
-├── 安装中文语言包.bat
-├── 卸载中文语言包.bat
-├── 安装中文语言包.command
-├── 卸载中文语言包.command
+├── 安装中文语言包.bat / 卸载中文语言包.bat
+├── 安装中文语言包.command / 卸载中文语言包.command
+├── 安装中文语言包.sh / 卸载中文语言包.sh
 ├── LanguagePack.ps1
 ├── LanguagePack.mac.py
+├── LanguagePack.linux.py
+├── auto_replacements.py             # Linux: 自动生成的 defaultMessage 替换表
+├── regen_auto_replacements.py       # Linux: 重新生成上面那张表
+├── diag/                            # Linux: 离线静态校验工具
+│   ├── README.md
+│   ├── simulate_patch.py
+│   ├── check.js
+│   ├── audit_quotes.py
+│   └── fix_quotes.py
 └── translated-zh-CN/
     ├── ion-dist/zh-CN.json
     ├── desktop-shell/zh-CN.json
@@ -202,25 +277,43 @@ sudo /usr/bin/python3 ./LanguagePack.mac.py --extract --app /Applications/Claude
 - 确认 Claude Desktop 已重启
 - 检查 Claude 设置中的语言是否已切到 `中文(简体)`
 - macOS 若脚本提示白名单补丁失败，通常代表 Claude 的前端 JS 结构变了，需要更新脚本
+- Linux 同理：跑 `python3 diag/simulate_patch.py && node diag/check.js /tmp/zhcn-sim/ion-dist`，如果有 `FAIL:` 行就把 context 贴 issue
+
+**Linux 装完白屏？**
+
+99% 是某条翻译里夹了未转义的 ASCII 双引号，把外层 `defaultMessage:"..."` JS 字符串字面量提前闭合了。先卸载恢复，然后跑：
+
+```bash
+python3 diag/audit_quotes.py
+# 有报告 → python3 diag/fix_quotes.py
+python3 regen_auto_replacements.py
+python3 diag/simulate_patch.py
+node diag/check.js /tmp/zhcn-sim/ion-dist   # 应当 0 failed
+```
+
+`diag/README.md` 里有详细说明。
 
 **脚本报权限错误？**
 
 - Windows 会自动请求管理员权限；若被系统拦截请手动允许
 - WindowsApps 目录受系统保护，`takeown` + `icacls` 需要管理员权限
 - macOS 需要 `sudo`、`codesign`、`xattr`、`osascript`
+- Linux 需要 `sudo`，安装路径在 `/usr/lib/claude-desktop/...` 下需要 root 写入
 
 **Claude 更新后中文消失？**
 
 - Claude 更新会覆盖 resources 目录，需要重新运行安装脚本
-- macOS 会在安装时按当前版本的 `en-US.json` 自动补英文兜底；即使新版本新增 key，也不应出现空白文本
+- macOS / Linux 都会在安装时按当前版本的 `en-US.json` 自动补英文兜底；即使新版本新增 key，也不应出现空白文本
+- Linux 上 `.deb` 升级后建议先 `python3 regen_auto_replacements.py` 再重装，让替换表对齐新 bundle
 
-**macOS下提示“ Claude.app 已损坏，无法打开......”**
+**macOS下提示" Claude.app 已损坏，无法打开......"**
 权限问题，可尝试 [解决方案](https://linux.do/t/topic/2044773)
 
 ## 开发者说明
 
 - Windows 继续使用 `LanguagePack.ps1 -Extract` 提取 3 类 JSON 原文
 - macOS 使用 `LanguagePack.mac.py --extract`，提取4 类资源
+- Linux 离线诊断工具见 `diag/README.md`
 - 提取完成后会生成两套目录：
   - `extracted-en-US/`：保存当前已安装 Claude 版本的英文原文
   - `translation-template/`：生成给后续翻译更新用的模板
@@ -236,6 +329,13 @@ sudo /usr/bin/python3 ./LanguagePack.mac.py --extract --app /Applications/Claude
   - `translated-zh-CN/statsig/zh-CN.json`
   - `translated-zh-CN/macos/Localizable.strings`
 - 更新翻译时，先用上面的提取命令从当前 Claude 版本生成 `extracted-en-US/` 和 `translation-template/`，再回填到 `translated-zh-CN/`
+- Linux 在改动 `translated-zh-CN/ion-dist/zh-CN.json` 后，**必须**重新跑一遍：
+  ```bash
+  python3 diag/audit_quotes.py        # 体检 ASCII 引号
+  python3 regen_auto_replacements.py  # 重建 defaultMessage 替换表
+  python3 diag/simulate_patch.py && node diag/check.js /tmp/zhcn-sim/ion-dist
+  ```
+  全绿后再提交，避免 0 day 引入白屏。
 
 ## 许可
 
