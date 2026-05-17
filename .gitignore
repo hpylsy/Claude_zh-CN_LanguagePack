@@ -1,1 +1,7 @@
 /.claude
+__pycache__/
+*.pyc
+
+# Linux diag harness — runtime artifacts only, source committed
+/diag/node_modules/
+/diag/package-lock.json

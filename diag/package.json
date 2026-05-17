@@ -1,0 +1,8 @@
+{
+  "name": "claude-zhcn-diag",
+  "private": true,
+  "description": "Static syntax-check harness for the Linux LanguagePack patcher.",
+  "dependencies": {
+    "acorn": "^8.12.0"
+  }
+}
