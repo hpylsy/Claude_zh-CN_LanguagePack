@@ -5,6 +5,8 @@
 
 使用 GLM5.1 翻译 + 人工粗校，拒绝机翻味。
 
+> 本仓库 fork 自 [pheohu-42/Claude_zh-CN_LanguagePack](https://github.com/pheohu-42/Claude_zh-CN_LanguagePack)（原作者 Pheo Hu，CC BY-NC-SA 4.0），在原有 Windows / macOS 基础上**新增 Linux 支持**、修复翻译里破坏 JS 字面量的 ASCII 引号 bug、补齐离线诊断工具。完整差异见 [CHANGES.md](./CHANGES.md)。
+
 <img width="75%" alt="image" src="https://github.com/user-attachments/assets/16c330db-6df9-43ca-a333-61172057ad6e" />
 
 ## 前提
@@ -248,6 +250,9 @@ aaddrick 的 `.deb` 包把 Electron 嵌套在 `node_modules/electron/dist/` 下�
 ## 目录结构
 
 ```text
+├── README.md
+├── CHANGES.md                       # 与上游的差异清单
+├── NOTICE                           # 衍生说明 + 上游署名
 ├── 安装中文语言包.bat / 卸载中文语言包.bat
 ├── 安装中文语言包.command / 卸载中文语言包.command
 ├── 安装中文语言包.sh / 卸载中文语言包.sh
@@ -341,12 +346,17 @@ node diag/check.js /tmp/zhcn-sim/ion-dist   # 应当 0 failed
 
 仅供个人学习使用。Claude Desktop 是 Anthropic 的产品，本项目与 Anthropic 无关佬友。。
 
-本项目采用 [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0)（CC BY-NC-SA 4.0）授权。
+本项目采用 [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0)（CC BY-NC-SA 4.0）授权，与上游 [pheohu-42/Claude_zh-CN_LanguagePack](https://github.com/pheohu-42/Claude_zh-CN_LanguagePack) 协议一致。
 
-你可以在非商业目的下复制、分发、修改本项目，但必须保留原作者署名、注明修改内容，并以相同协议继续发布衍生版本。
+你可以在非商业目的下复制、分发、修改本项目，但必须：
+
+- 保留原作者 [Pheo Hu](https://github.com/pheohu-42) 与本仓库维护者 [hpylsy](https://github.com/hpylsy) 的署名
+- 标明对原项目所做的修改（见 [CHANGES.md](./CHANGES.md)）
+- 以相同协议（CC BY-NC-SA 4.0）继续发布衍生版本
 
 ## 感谢
 
-- 简体中文包原型：https://linux.do/t/topic/2040184 by [RICK](https://linux.do/u/lbls888)
-- 使用教程：[开启Claude 3P模式与自定义推理端点](https://linux.do/t/topic/2032192) 与 [使用自定义模型映射](https://linux.do/t/topic/2034445)
-- [Linux Do 社区](https://linux.do/)：[![](https://ldo.betax.dev/badge/community)](https://linux.do/)。学 AI，上 L 站。
+- **上游项目**：[pheohu-42/Claude_zh-CN_LanguagePack](https://github.com/pheohu-42/Claude_zh-CN_LanguagePack) by [Pheo Hu](https://github.com/pheohu-42) — 本仓库的 Windows / macOS 实现、翻译资源主体、提取/补丁基础流程均来自这里
+- **简体中文包原型**：https://linux.do/t/topic/2040184 by [RICK](https://linux.do/u/lbls888)
+- **使用教程**：[开启Claude 3P模式与自定义推理端点](https://linux.do/t/topic/2032192) 与 [使用自定义模型映射](https://linux.do/t/topic/2034445)
+- **[Linux Do 社区](https://linux.do/)**：[![](https://ldo.betax.dev/badge/community)](https://linux.do/)。学 AI，上 L 站。

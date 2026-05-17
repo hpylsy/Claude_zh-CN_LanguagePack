@@ -1,4 +1,18 @@
-本项目名称：Claude_zh-CN_LanguagePack
-作者：Pheo Hu
-项目地址：https://github.com/pheohu-42/Claude_zh-CN_LanguagePack
-许可证：CC BY-NC-SA 4.0
+Claude_zh-CN_LanguagePack — Linux 支持增强版
+
+本仓库基于以下原始项目衍生：
+  原项目：Claude_zh-CN_LanguagePack
+  原作者：Pheo Hu
+  原项目地址：https://github.com/pheohu-42/Claude_zh-CN_LanguagePack
+  原项目协议：CC BY-NC-SA 4.0
+
+本衍生版本：
+  维护者：hpylsy
+  仓库地址：https://github.com/hpylsy/Claude_zh-CN_LanguagePack
+  协议：CC BY-NC-SA 4.0（与原项目一致）
+  修改记录：见 CHANGES.md
+
+原项目的所有版权与署名均予以保留。本项目按 CC BY-NC-SA 4.0 第 3(a)(1)(A) 与
+3(a)(1)(B) 条款要求，明确标注上游署名、修改人，并以同协议继续发布。
+
+本项目与 Anthropic 无关。Claude Desktop 是 Anthropic 公司的产品。
